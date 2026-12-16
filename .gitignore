@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+.env
+api/src/generated/
+*.log
+apps/

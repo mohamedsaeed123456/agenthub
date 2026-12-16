@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Sora', 'Cairo', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Manrope', 'Cairo', ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #0b1220;
+  --color-ink-soft: #151d2e;
+  --color-mist: #f3f6f9;
+  --color-mist-2: #e8eef4;
+  --color-line: #d7e0ea;
+  --color-muted: #5b6b7c;
+  --color-brand: #0f766e;
+  --color-brand-bright: #14b8a6;
+  --color-brand-deep: #0d5c56;
+  --color-accent: #f59e0b;
+  --color-danger: #dc2626;
+  --color-success: #059669;
+}
+
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
+  html[lang='ar'] body {
+    font-family: 'Cairo', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  html[lang='ar'] .font-display {
+    font-family: 'Cairo', 'Sora', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  body {
+    @apply bg-mist font-sans text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-brand-bright/30 text-ink;
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .surface-card {
+    @apply rounded-2xl border border-line bg-white shadow-[0_1px_0_rgba(15,23,42,0.04),0_12px_32px_-16px_rgba(15,23,42,0.18)];
+  }
+
+  .surface-card-hover {
+    @apply transition duration-200 hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-[0_18px_40px_-24px_rgba(15,118,110,0.45)];
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  }
+
+  .task-priority-bar-low {
+    @apply bg-slate-300;
+  }
+
+  .task-priority-bar-medium {
+    @apply bg-accent;
+  }
+
+  .task-priority-bar-high {
+    @apply bg-danger;
+  }
+}

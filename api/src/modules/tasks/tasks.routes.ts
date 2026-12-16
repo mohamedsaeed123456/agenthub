@@ -1,0 +1,29 @@
+import {
+  createTaskSchema,
+  idParamsSchema,
+  listTasksQuerySchema,
+  updateTaskSchema,
+} from '../../contracts/index.js';
+import { Router, type RequestHandler } from 'express';
+import { validate } from '../../middleware/validate.js';
+import type { TasksController } from './tasks.controller.js';
+
+export function tasksRouter(controller: TasksController, protect: RequestHandler[]): Router {
+  const router = Router();
+  router.use(...protect);
+
+  router.get('/stats/summary', controller.stats);
+  router.get('/', validate({ query: listTasksQuerySchema }), controller.list);
+  router.post('/', validate({ body: createTaskSchema }), controller.create);
+  router.get('/:id', validate({ params: idParamsSchema }), controller.get);
+  router.patch(
+    '/:id',
+    validate({ params: idParamsSchema, body: updateTaskSchema }),
+    controller.update,
+  );
+  router.post('/:id/complete', validate({ params: idParamsSchema }), controller.complete);
+  router.post('/:id/reopen', validate({ params: idParamsSchema }), controller.reopen);
+  router.delete('/:id', validate({ params: idParamsSchema }), controller.remove);
+
+  return router;
+}

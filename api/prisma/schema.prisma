@@ -1,0 +1,321 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PlatformRole {
+  SUPER_ADMIN
+  USER
+}
+
+enum CompanyRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum ActivityType {
+  CREATED
+  UPDATED
+  COMPLETED
+  REOPENED
+  ASSIGNED
+  COMMENT_ADDED
+  COMMENT_EDITED
+  COMMENT_DELETED
+  DELETED
+}
+
+enum McpTransport {
+  STDIO
+  HTTP
+}
+
+model User {
+  id           String       @id @default(uuid()) @db.Uuid
+  email        String       @unique
+  passwordHash String       @map("password_hash")
+  firstName    String       @map("first_name")
+  lastName     String       @map("last_name")
+  platformRole PlatformRole @default(USER) @map("platform_role")
+  isActive     Boolean      @default(true) @map("is_active")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions         Session[]
+  memberships      CompanyMember[]
+  createdCompanies Company[]       @relation("CompanyCreator")
+  assignedTasks    Task[]          @relation("TaskAssignee")
+  createdTasks     Task[]          @relation("TaskCreator")
+  completedTasks   Task[]          @relation("TaskCompleter")
+  comments              TaskComment[]
+  activities            TaskActivity[]
+  mcpInvocations        McpInvocation[]
+  oauthAuthCodes        OAuthAuthorizationCode[]
+  oauthAccessTokens     OAuthAccessToken[]
+  oauthRefreshTokens    OAuthRefreshToken[]
+  oauthClientGrants     OAuthClientGrant[]
+
+  @@map("users")
+}
+
+model Session {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  userAgent  String?   @map("user_agent")
+  ip         String?
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt DateTime  @default(now()) @map("last_used_at") @db.Timestamptz(3)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  sessionId String    @map("session_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("refresh_tokens")
+}
+
+model Company {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String
+  description String    @default("")
+  website     String?
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdById String    @map("created_by") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  createdBy User            @relation("CompanyCreator", fields: [createdById], references: [id])
+  members   CompanyMember[]
+  tasks     Task[]
+
+  @@index([createdById])
+  @@map("companies")
+}
+
+model CompanyMember {
+  companyId String      @map("company_id") @db.Uuid
+  userId    String      @map("user_id") @db.Uuid
+  role      CompanyRole @default(MEMBER)
+  joinedAt  DateTime    @default(now()) @map("joined_at") @db.Timestamptz(3)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, userId])
+  @@index([userId])
+  @@map("company_members")
+}
+
+model Task {
+  id            String       @id @default(uuid()) @db.Uuid
+  companyId     String       @map("company_id") @db.Uuid
+  title         String
+  description   String       @default("")
+  priority      TaskPriority @default(MEDIUM)
+  dueDate       DateTime?    @map("due_date") @db.Date
+  assigneeId    String?      @map("assignee_id") @db.Uuid
+  createdById   String       @map("created_by") @db.Uuid
+  completedAt   DateTime?    @map("completed_at") @db.Timestamptz(3)
+  completedById String?      @map("completed_by") @db.Uuid
+  deletedAt     DateTime?    @map("deleted_at") @db.Timestamptz(3)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  company     Company        @relation(fields: [companyId], references: [id])
+  assignee    User?          @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  createdBy   User           @relation("TaskCreator", fields: [createdById], references: [id])
+  completedBy User?          @relation("TaskCompleter", fields: [completedById], references: [id])
+  comments    TaskComment[]
+  activities  TaskActivity[]
+
+  @@index([companyId, completedAt])
+  @@index([assigneeId])
+  @@index([createdById])
+  @@index([completedById])
+  @@map("tasks")
+}
+
+model TaskComment {
+  id        String    @id @default(uuid()) @db.Uuid
+  taskId    String    @map("task_id") @db.Uuid
+  authorId  String    @map("author_id") @db.Uuid
+  body      String
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  task   Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id])
+
+  @@index([taskId])
+  @@index([authorId])
+  @@map("task_comments")
+}
+
+model TaskActivity {
+  id        String       @id @default(uuid()) @db.Uuid
+  taskId    String       @map("task_id") @db.Uuid
+  actorId   String       @map("actor_id") @db.Uuid
+  type      ActivityType
+  changes   Json?
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  task  Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actorId], references: [id])
+
+  @@index([taskId, createdAt])
+  @@index([actorId])
+  @@map("task_activities")
+}
+
+/// Append-only audit row written for every MCP tool call, successful or not.
+model McpInvocation {
+  id         String       @id @default(uuid()) @db.Uuid
+  userId     String       @map("user_id") @db.Uuid
+  clientId   String?      @map("client_id")
+  clientName String?      @map("client_name")
+  transport  McpTransport
+  toolName   String       @map("tool_name")
+  success    Boolean
+  errorCode  String?      @map("error_code")
+  durationMs Int          @map("duration_ms")
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([clientId])
+  @@map("mcp_invocations")
+}
+
+/// Dynamically registered OAuth client (Cursor, Claude Code, etc.).
+model OAuthClient {
+  clientId                String   @id @map("client_id")
+  clientSecret            String?  @map("client_secret")
+  clientName              String?  @map("client_name")
+  redirectUris            String[] @map("redirect_uris")
+  grantTypes              String[] @map("grant_types")
+  responseTypes           String[] @map("response_types")
+  tokenEndpointAuthMethod String   @map("token_endpoint_auth_method")
+  clientIdIssuedAt        Int      @map("client_id_issued_at")
+  clientSecretExpiresAt   Int?     @map("client_secret_expires_at")
+  metadataJson            Json     @map("metadata_json")
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("oauth_clients")
+}
+
+/// Short-lived pending authorize request waiting for Meridian login + user consent.
+model OAuthPendingRequest {
+  id            String   @id @default(uuid()) @db.Uuid
+  clientId      String   @map("client_id")
+  redirectUri   String   @map("redirect_uri")
+  codeChallenge String   @map("code_challenge")
+  scopes        String[]
+  state         String?
+  resource      String?
+  expiresAt     DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("oauth_pending_requests")
+}
+
+model OAuthAuthorizationCode {
+  codeHash      String    @id @map("code_hash")
+  clientId      String    @map("client_id")
+  userId        String    @map("user_id") @db.Uuid
+  redirectUri   String    @map("redirect_uri")
+  codeChallenge String    @map("code_challenge")
+  scopes        String[]
+  resource      String?
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt        DateTime? @map("used_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("oauth_authorization_codes")
+}
+
+model OAuthAccessToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  clientId   String    @map("client_id")
+  userId     String    @map("user_id") @db.Uuid
+  scopes     String[]
+  resource   String?
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshToken OAuthRefreshToken?
+
+  @@index([userId, clientId])
+  @@map("oauth_access_tokens")
+}
+
+model OAuthRefreshToken {
+  id            String    @id @default(uuid()) @db.Uuid
+  tokenHash     String    @unique @map("token_hash")
+  accessTokenId String    @unique @map("access_token_id") @db.Uuid
+  clientId      String    @map("client_id")
+  userId        String    @map("user_id") @db.Uuid
+  scopes        String[]
+  resource      String?
+  expiresAt     DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  accessToken OAuthAccessToken @relation(fields: [accessTokenId], references: [id], onDelete: Cascade)
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, clientId])
+  @@map("oauth_refresh_tokens")
+}
+
+/// Per-user grant for an OAuth client. Disconnect sets revokedAt; Allow clears it.
+model OAuthClientGrant {
+  userId     String    @map("user_id") @db.Uuid
+  clientId   String    @map("client_id")
+  scopes     String[]
+  approvedAt DateTime  @default(now()) @map("approved_at") @db.Timestamptz(3)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, clientId])
+  @@index([clientId])
+  @@map("oauth_client_grants")
+}
