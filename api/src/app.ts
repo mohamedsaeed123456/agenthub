@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import type { Env } from './config/env.js';
 import type { Db } from './db/client.js';
+import { corsForApp } from './middleware/cors.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 import { originCheck } from './middleware/origin-check.js';
 import { createRateLimit } from './middleware/rate-limit.js';
@@ -19,7 +20,12 @@ export function createApp({ db, env, logger }: { db: Db; env: Env; logger: Logge
   // Order matters: see CONSTITUTION.md section 10.
   app.use(requestId);
   app.use(pinoHttp({ logger, genReqId: (_req, res) => String(res.getHeader('X-Request-Id')) }));
-  app.use(helmet());
+  app.use(
+    helmet({
+      // SPA on another origin must be able to call this API.
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+  );
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   app.use(createRateLimit(600));
@@ -29,8 +35,8 @@ export function createApp({ db, env, logger }: { db: Db; env: Env; logger: Logge
   // OAuth AS + discovery must be at the app root (/.well-known, /authorize, /token, …).
   app.use(api.oauth.authRouter);
 
-  // Origin check only applies to the browser-facing API.
-  app.use('/api/v1', originCheck(env.APP_ORIGIN), api.router);
+  // Browser API: CORS (split deploy) + origin allow-list.
+  app.use('/api/v1', corsForApp(env.APP_ORIGIN), originCheck(env.APP_ORIGIN), api.router);
 
   const mcpAuditor = new McpAuditLogger(db, logger);
   app.use(

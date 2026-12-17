@@ -53,11 +53,17 @@ export class TokenService {
     return createHmac('sha256', this.csrfSecret).update(sessionId).digest('base64url');
   }
 
-  /** The header must equal the cookie, and both must belong to this session. */
+  /**
+   * Header must match the session CSRF. Cookie is optional double-submit when
+   * present (same-site). Cross-origin SPAs send the header from memory because
+   * they cannot read the API-host cookie via document.cookie.
+   */
   isValidCsrf(sessionId: string, header: string | undefined, cookie: string | undefined) {
-    if (!header || header !== cookie) return false;
+    if (!header) return false;
     const expected = Buffer.from(this.csrfToken(sessionId));
     const actual = Buffer.from(header);
-    return actual.length === expected.length && timingSafeEqual(actual, expected);
+    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return false;
+    if (cookie != null && cookie !== '' && cookie !== header) return false;
+    return true;
   }
 }

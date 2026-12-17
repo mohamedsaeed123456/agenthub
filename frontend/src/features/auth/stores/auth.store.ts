@@ -1,4 +1,5 @@
 import type { LoginInput, RegisterInput, UpdateProfileInput, UserDto } from '@/shared/contracts';
+import { clearCsrfToken } from '@/shared/api/http';
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { authApi } from '../api/auth.api';
@@ -17,6 +18,7 @@ export const useAuthStore = defineStore('auth', () => {
       loaded.value = true;
     } catch (error) {
       user.value = null;
+      clearCsrfToken();
       // A 401 is a definite answer. Anything else (server down) is retried next time.
       loaded.value = (error as { response?: { status?: number } }).response?.status === 401;
     }
@@ -47,11 +49,13 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function logout() {
     await authApi.logout();
+    clearCsrfToken();
     user.value = null;
   }
 
   async function logoutAll() {
     await authApi.logoutAll();
+    clearCsrfToken();
     user.value = null;
   }
 

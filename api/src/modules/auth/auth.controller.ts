@@ -21,6 +21,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly cookies: AuthCookies,
+    private readonly issueCsrfHeader?: (res: Response, sessionId: string) => void,
   ) {}
 
   register = async (req: Request, res: Response) => {
@@ -68,7 +69,9 @@ export class AuthController {
   };
 
   me = async (_req: Request, res: Response) => {
-    res.json({ data: await this.auth.getProfile(getAuth(res)) });
+    const auth = getAuth(res);
+    this.issueCsrfHeader?.(res, auth.sessionId);
+    res.json({ data: await this.auth.getProfile(auth) });
   };
 
   updateMe = async (_req: Request, res: Response) => {

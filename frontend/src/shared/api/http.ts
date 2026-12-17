@@ -7,10 +7,33 @@ declare module 'axios' {
   }
 }
 
+/** Production: full API origin. Local: empty → Vite proxies `/api` to the API. */
+function apiBaseUrl() {
+  const raw = import.meta.env.VITE_API_URL as string | undefined;
+  if (!raw?.trim()) return '/api/v1';
+  return `${raw.replace(/\/$/, '')}/api/v1`;
+}
+
+let csrfToken: string | null = null;
+
 export const http = axios.create({
-  baseURL: '/api/v1',
+  baseURL: apiBaseUrl(),
+  withCredentials: true,
   xsrfCookieName: 'csrf_token',
   xsrfHeaderName: 'X-CSRF-Token',
+});
+
+http.interceptors.request.use((config) => {
+  if (csrfToken) {
+    config.headers.set('X-CSRF-Token', csrfToken);
+  }
+  return config;
+});
+
+http.interceptors.response.use((response) => {
+  const next = response.headers['x-csrf-token'];
+  if (typeof next === 'string' && next) csrfToken = next;
+  return response;
 });
 
 /** A 401 from these means "wrong credentials" or "no session", never "please refresh". */
@@ -21,6 +44,10 @@ let sessionExpired: () => void = () => {};
 
 export function onSessionExpired(handler: () => void) {
   sessionExpired = handler;
+}
+
+export function clearCsrfToken() {
+  csrfToken = null;
 }
 
 export function errorCode(error: unknown) {
@@ -36,7 +63,10 @@ async function refreshSession() {
       await new Promise((resolve) => setTimeout(resolve, 300));
       return;
     }
-    if (axios.isAxiosError(error) && error.response?.status === 401) sessionExpired();
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      clearCsrfToken();
+      sessionExpired();
+    }
     throw error;
   }
 }

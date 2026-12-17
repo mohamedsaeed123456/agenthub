@@ -3,8 +3,10 @@ import {
   ACCESS_COOKIE,
   ACCESS_TTL_SECONDS,
   CSRF_COOKIE,
+  CSRF_HEADER,
   REFRESH_COOKIE,
 } from './auth.constants.js';
+import type { CookieMode } from './cookie-mode.js';
 
 const ACCESS_PATH = '/api';
 const REFRESH_PATH = '/api/v1/auth';
@@ -21,8 +23,12 @@ export interface IssuedTokens {
 export class AuthCookies {
   private readonly base: CookieOptions;
 
-  constructor(secure: boolean) {
-    this.base = { httpOnly: true, sameSite: 'lax', secure };
+  constructor(mode: CookieMode) {
+    this.base = {
+      httpOnly: true,
+      sameSite: mode.sameSite,
+      secure: mode.secure || mode.sameSite === 'none',
+    };
   }
 
   set(res: Response, tokens: IssuedTokens) {
@@ -42,6 +48,8 @@ export class AuthCookies {
       path: CSRF_PATH,
       expires: tokens.sessionExpiresAt,
     });
+    // Readable by the SPA even when the CSRF cookie is on another host (cross-origin).
+    res.setHeader(CSRF_HEADER, tokens.csrfToken);
   }
 
   clear(res: Response) {
