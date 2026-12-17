@@ -62,7 +62,7 @@ async function logout() {
 </script>
 
 <template>
-  <div class="min-h-screen lg:flex">
+  <div class="min-h-dvh lg:flex">
     <div
       v-if="open"
       class="fixed inset-0 z-40 bg-ink/45 backdrop-blur-sm lg:hidden"
@@ -70,7 +70,7 @@ async function logout() {
     />
 
     <aside
-      class="fixed inset-y-0 z-50 flex w-[min(18rem,88vw)] flex-col border-e border-shell-border bg-shell text-white shadow-2xl transition duration-300 ease-out lg:static lg:w-72 lg:translate-x-0 lg:shadow-none"
+      class="fixed inset-y-0 z-50 flex h-dvh w-[min(18rem,88vw)] flex-col border-e border-shell-border bg-shell text-white shadow-2xl transition duration-300 ease-out lg:sticky lg:top-0 lg:w-72 lg:translate-x-0 lg:self-start lg:shadow-none"
       :class="[
         isRtl ? 'right-0 left-auto' : 'left-0 right-auto',
         open
@@ -80,7 +80,7 @@ async function logout() {
             : '-translate-x-full lg:translate-x-0',
       ]"
     >
-      <div class="border-b border-shell-border px-5 py-5">
+      <div class="shrink-0 border-b border-shell-border px-5 py-5">
         <div class="flex items-start justify-between gap-3">
           <BrandLogo inverted />
           <div class="flex items-center gap-2">
@@ -93,7 +93,7 @@ async function logout() {
         </p>
       </div>
 
-      <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+      <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4">
         <RouterLink
           v-for="item in nav"
           :key="item.to"
@@ -120,7 +120,7 @@ async function logout() {
         </RouterLink>
       </nav>
 
-      <div class="border-t border-shell-border p-4">
+      <div class="shrink-0 border-t border-shell-border p-4">
         <RouterLink
           to="/profile"
           class="mb-3 flex items-center gap-3 rounded-xl px-2 py-2 text-white transition hover:bg-white/5"
