@@ -3,6 +3,7 @@ import type {
   CompanyMemberParams,
   CreateCompanyInput,
   IdParams,
+  ListCompaniesQuery,
   UpdateCompanyInput,
   UpdateCompanyMemberInput,
 } from '../../contracts/index.js';
@@ -14,7 +15,8 @@ export class CompaniesController {
   constructor(private readonly companies: CompaniesService) {}
 
   list = async (_req: Request, res: Response) => {
-    res.json({ data: await this.companies.list(getAuth(res)) });
+    const query = (res.locals.query ?? {}) as ListCompaniesQuery;
+    res.json({ data: await this.companies.list(getAuth(res), query) });
   };
 
   get = async (_req: Request, res: Response) => {

@@ -1,5 +1,6 @@
 import type { DbClient } from '../../db/client.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { cursorWhere } from '../../shared/cursor.js';
 
 export class UsersRepository {
   findById(db: DbClient, id: string) {
@@ -10,20 +11,22 @@ export class UsersRepository {
     return db.user.findUnique({ where: { email } });
   }
 
-  list(db: DbClient, q?: string) {
-    const where: Prisma.UserWhereInput = q
+  list(db: DbClient, opts: { q?: string; cursor?: string; limit: number }) {
+    const extra = cursorWhere(opts.cursor);
+    const search: Prisma.UserWhereInput = opts.q
       ? {
           OR: [
-            { email: { contains: q, mode: 'insensitive' } },
-            { firstName: { contains: q, mode: 'insensitive' } },
-            { lastName: { contains: q, mode: 'insensitive' } },
+            { email: { contains: opts.q, mode: 'insensitive' } },
+            { firstName: { contains: opts.q, mode: 'insensitive' } },
+            { lastName: { contains: opts.q, mode: 'insensitive' } },
           ],
         }
       : {};
 
     return db.user.findMany({
-      where,
-      orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
+      where: { ...search, ...(extra as Prisma.UserWhereInput) },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: opts.limit + 1,
     });
   }
 

@@ -7,4 +7,10 @@ export const tasksRoutes: RouteRecordRaw[] = [
     component: () => import('./views/TasksView.vue'),
     meta: { requiresAuth: true, title: 'Tasks' },
   },
+  {
+    path: '/tasks/:id',
+    name: 'task-detail',
+    component: () => import('./views/TaskDetailView.vue'),
+    meta: { requiresAuth: true, title: 'Task' },
+  },
 ];

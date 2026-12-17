@@ -5,6 +5,7 @@ import { createRateLimit } from '../../middleware/rate-limit.js';
 import type { CompaniesService } from '../companies/index.js';
 import type { MeridianOAuthProvider } from '../oauth/index.js';
 import type { TasksService } from '../tasks/index.js';
+import type { UsersService } from '../users/index.js';
 import { getMcpAuth, mcpOAuthAuth } from './mcp.auth.js';
 import type { McpAuditLogger } from './mcp.audit.js';
 import { buildMcpServer } from './mcp.server.js';
@@ -14,6 +15,7 @@ export interface McpHttpDeps {
   oauth: MeridianOAuthProvider;
   tasks: TasksService;
   companies: CompaniesService;
+  users: UsersService;
   auditor: McpAuditLogger;
 }
 

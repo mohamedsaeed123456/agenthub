@@ -44,8 +44,11 @@ let pollTimer: ReturnType<typeof setInterval> | null = null;
 const scopeKeyMap: Record<McpScope, MessageKey> = {
   'stats:read': 'mcpScopeStatsRead',
   'companies:read': 'mcpScopeCompaniesRead',
+  'companies:write': 'mcpScopeCompaniesWrite',
   'tasks:read': 'mcpScopeTasksRead',
   'tasks:write': 'mcpScopeTasksWrite',
+  'users:read': 'mcpScopeUsersRead',
+  'users:write': 'mcpScopeUsersWrite',
 };
 
 const hasConnection = computed(() => connections.value.length > 0);

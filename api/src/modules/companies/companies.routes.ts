@@ -3,6 +3,7 @@ import {
   companyMemberParamsSchema,
   createCompanySchema,
   idParamsSchema,
+  listCompaniesQuerySchema,
   updateCompanyMemberSchema,
   updateCompanySchema,
 } from '../../contracts/index.js';
@@ -17,7 +18,7 @@ export function companiesRouter(
   const router = Router();
   router.use(...protect);
 
-  router.get('/', controller.list);
+  router.get('/', validate({ query: listCompaniesQuerySchema }), controller.list);
   router.post('/', validate({ body: createCompanySchema }), controller.create);
   router.get('/:id', validate({ params: idParamsSchema }), controller.get);
   router.patch(

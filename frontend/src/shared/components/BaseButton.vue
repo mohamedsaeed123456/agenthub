@@ -14,10 +14,10 @@ const styles = {
   primary:
     'bg-brand text-white shadow-sm hover:bg-brand-deep active:translate-y-px disabled:hover:bg-brand',
   secondary:
-    'border border-line bg-white text-ink shadow-sm hover:bg-mist active:translate-y-px',
+    'border border-line bg-surface text-ink shadow-sm hover:bg-mist active:translate-y-px',
   ghost: 'text-muted hover:bg-mist-2 hover:text-ink',
   danger:
-    'border border-red-200 bg-white text-danger hover:bg-red-50 active:translate-y-px',
+    'border border-red-200 bg-surface text-danger hover:bg-red-50 dark:border-red-900/60 dark:hover:bg-red-950/40',
 };
 
 const sizes = {

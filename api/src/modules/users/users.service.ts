@@ -1,6 +1,12 @@
-import type { ListUsersQuery, UpdateUserInput, UserAdminDto } from '../../contracts/index.js';
+import type {
+  CursorPage,
+  ListUsersQuery,
+  UpdateUserInput,
+  UserAdminDto,
+} from '../../contracts/index.js';
 import type { Db } from '../../db/client.js';
 import type { AuthContext } from '../../shared/auth-context.js';
+import { toCursorPage } from '../../shared/cursor.js';
 import { ForbiddenError, NotFoundError } from '../../shared/errors.js';
 import { toUserAdminDto } from './users.mapper.js';
 import type { UsersRepository } from './users.repository.js';
@@ -11,10 +17,14 @@ export class UsersService {
     private readonly users: UsersRepository,
   ) {}
 
-  async list(auth: AuthContext, query: ListUsersQuery): Promise<UserAdminDto[]> {
+  async list(auth: AuthContext, query: ListUsersQuery): Promise<CursorPage<UserAdminDto>> {
     this.requireSuperAdmin(auth);
-    const rows = await this.users.list(this.db, query.q);
-    return rows.map(toUserAdminDto);
+    const rows = await this.users.list(this.db, {
+      q: query.q,
+      cursor: query.cursor,
+      limit: query.limit,
+    });
+    return toCursorPage(rows, query.limit, toUserAdminDto);
   }
 
   async get(auth: AuthContext, id: string): Promise<UserAdminDto> {

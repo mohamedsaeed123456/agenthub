@@ -102,3 +102,48 @@ export interface DashboardStatsDto {
   doneTasks: number;
   users: number | null;
 }
+
+export const ACTIVITY_TYPES = [
+  'CREATED',
+  'UPDATED',
+  'COMPLETED',
+  'REOPENED',
+  'ASSIGNED',
+  'COMMENT_ADDED',
+  'COMMENT_EDITED',
+  'COMMENT_DELETED',
+  'DELETED',
+] as const;
+export type ActivityType = (typeof ACTIVITY_TYPES)[number];
+
+export const createCommentSchema = z.object({
+  body: z.string().trim().min(1, 'Required').max(4000),
+});
+export type CreateCommentInput = z.infer<typeof createCommentSchema>;
+
+export const updateTaskSchema = z.object({
+  title: nameSchema.max(200).optional(),
+  description: textSchema.optional(),
+  priority: z.enum(TASK_PRIORITIES).optional(),
+  dueDate: z.string().optional().nullable(),
+  assigneeId: z.string().optional().nullable(),
+});
+export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
+
+export interface TaskCommentDto {
+  id: string;
+  taskId: string;
+  body: string;
+  author: { id: string; firstName: string; lastName: string };
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TaskActivityDto {
+  id: string;
+  taskId: string;
+  type: ActivityType;
+  changes: unknown;
+  actor: { id: string; firstName: string; lastName: string };
+  createdAt: string;
+}

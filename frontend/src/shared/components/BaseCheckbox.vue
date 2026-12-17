@@ -13,7 +13,7 @@ const id = useId();
 <template>
   <label
     :for="id"
-    class="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm shadow-sm transition hover:border-brand/40"
+    class="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm shadow-sm transition hover:border-brand/40"
     :class="model ? 'border-brand/50 bg-brand/5' : ''"
   >
     <input

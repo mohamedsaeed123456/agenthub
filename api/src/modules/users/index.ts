@@ -6,6 +6,7 @@ import { usersRouter } from './users.routes.js';
 import { UsersService } from './users.service.js';
 
 export { UsersRepository } from './users.repository.js';
+export { UsersService } from './users.service.js';
 export { toUserDto } from './users.mapper.js';
 
 export function createUsersModule(db: Db, protect: RequestHandler[]) {

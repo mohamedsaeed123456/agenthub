@@ -1,5 +1,6 @@
 import type { DbClient } from '../../db/client.js';
 import type { CompanyRole, Prisma } from '../../generated/prisma/client.js';
+import { cursorWhere } from '../../shared/cursor.js';
 
 export class CompaniesRepository {
   findById(db: DbClient, id: string) {
@@ -15,16 +16,25 @@ export class CompaniesRepository {
     });
   }
 
-  listForUser(db: DbClient, userId: string, isSuperAdmin: boolean) {
+  listForUser(
+    db: DbClient,
+    userId: string,
+    isSuperAdmin: boolean,
+    opts?: { cursor?: string; limit?: number },
+  ) {
+    const extra = cursorWhere(opts?.cursor);
+    const limit = opts?.limit;
     return db.company.findMany({
-      where: isSuperAdmin
-        ? {}
-        : { members: { some: { userId } }, archivedAt: null },
+      where: {
+        ...(isSuperAdmin ? {} : { members: { some: { userId } }, archivedAt: null }),
+        ...(extra as Prisma.CompanyWhereInput),
+      },
       include: {
         _count: { select: { members: true } },
         members: { where: { userId }, take: 1 },
       },
-      orderBy: { name: 'asc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      ...(limit != null ? { take: limit + 1 } : {}),
     });
   }
 

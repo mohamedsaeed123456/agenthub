@@ -63,10 +63,14 @@ onMounted(async () => {
       <p class="mt-3 font-display text-3xl font-semibold text-ink">{{ stats.users }}</p>
       <p class="mt-2 text-xs text-brand group-hover:underline">{{ t('dashManageUsers') }}</p>
     </RouterLink>
-    <div v-else class="surface-card p-4 sm:p-5">
-      <p class="text-sm font-semibold text-muted">{{ t('dashComingNext') }}</p>
+    <RouterLink
+      v-else
+      to="/integrations"
+      class="surface-card surface-card-hover group p-4 sm:p-5"
+    >
+      <p class="text-sm font-semibold text-muted">{{ t('dashIntegrations') }}</p>
       <p class="mt-3 font-display text-xl font-semibold text-ink">{{ t('dashAiMcp') }}</p>
-      <p class="mt-2 text-xs text-muted">{{ t('dashAiHint') }}</p>
-    </div>
+      <p class="mt-2 text-xs text-brand group-hover:underline">{{ t('dashConnectAi') }}</p>
+    </RouterLink>
   </div>
 </template>

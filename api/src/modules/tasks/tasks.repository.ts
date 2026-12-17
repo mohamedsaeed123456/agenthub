@@ -1,5 +1,6 @@
 import type { DbClient } from '../../db/client.js';
 import type { Prisma, TaskPriority } from '../../generated/prisma/client.js';
+import { cursorWhere } from '../../shared/cursor.js';
 
 const taskInclude = {
   company: { select: { id: true, name: true } },
@@ -22,8 +23,11 @@ export class TasksRepository {
       companyId?: string;
       status: 'open' | 'done' | 'all';
       assigneeId?: string;
+      cursor?: string;
+      limit: number;
     },
   ) {
+    const extra = cursorWhere(opts.cursor);
     const where: Prisma.TaskWhereInput = {
       deletedAt: null,
       ...(opts.companyId
@@ -37,12 +41,14 @@ export class TasksRepository {
           ? { completedAt: { not: null } }
           : {}),
       ...(opts.assigneeId ? { assigneeId: opts.assigneeId } : {}),
+      ...(extra as Prisma.TaskWhereInput),
     };
 
     return db.task.findMany({
       where,
       include: taskInclude,
-      orderBy: [{ completedAt: 'asc' }, { dueDate: 'asc' }, { createdAt: 'desc' }],
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: opts.limit + 1,
     });
   }
 

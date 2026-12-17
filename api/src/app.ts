@@ -48,6 +48,7 @@ export function createApp({ db, env, logger }: { db: Db; env: Env; logger: Logge
       oauth: api.oauthProvider,
       tasks: api.tasksService,
       companies: api.companiesService,
+      users: api.usersService,
       auditor: mcpAuditor,
     }),
   );

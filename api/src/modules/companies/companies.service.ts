@@ -3,12 +3,15 @@ import type {
   CompanyDto,
   CompanyMemberDto,
   CreateCompanyInput,
+  CursorPage,
+  ListCompaniesQuery,
   UpdateCompanyInput,
   UpdateCompanyMemberInput,
 } from '../../contracts/index.js';
 import type { Db } from '../../db/client.js';
 import type { CompanyRole } from '../../generated/prisma/client.js';
 import type { AuthContext } from '../../shared/auth-context.js';
+import { toCursorPage } from '../../shared/cursor.js';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../shared/errors.js';
 import type { UsersRepository } from '../users/users.repository.js';
 import { toCompanyDto, toCompanyMemberDto } from './companies.mapper.js';
@@ -23,7 +26,20 @@ export class CompaniesService {
     private readonly users: UsersRepository,
   ) {}
 
-  async list(auth: AuthContext): Promise<CompanyDto[]> {
+  async list(auth: AuthContext, query: ListCompaniesQuery): Promise<CursorPage<CompanyDto>> {
+    const rows = await this.companies.listForUser(
+      this.db,
+      auth.userId,
+      auth.platformRole === 'SUPER_ADMIN',
+      { cursor: query.cursor, limit: query.limit },
+    );
+    return toCursorPage(rows, query.limit, (row) =>
+      toCompanyDto(row, row.members[0]?.role ?? null),
+    );
+  }
+
+  /** Unpaginated membership list used by stats / task scoping. */
+  async listAllForUser(auth: AuthContext): Promise<CompanyDto[]> {
     const rows = await this.companies.listForUser(
       this.db,
       auth.userId,

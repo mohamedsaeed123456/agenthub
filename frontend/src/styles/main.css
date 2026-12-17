@@ -1,21 +1,68 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --meridian-ink: #0b1220;
+  --meridian-ink-soft: #151d2e;
+  --meridian-mist: #f3f6f9;
+  --meridian-mist-2: #e8eef4;
+  --meridian-line: #d7e0ea;
+  --meridian-muted: #5b6b7c;
+  --meridian-surface: #ffffff;
+  /* Sidebar shell stays dark in both themes */
+  --meridian-shell: #0b1220;
+  --meridian-shell-muted: #94a3b8;
+  --meridian-shell-border: rgba(255, 255, 255, 0.1);
+  --meridian-brand: #0f766e;
+  --meridian-brand-bright: #14b8a6;
+  --meridian-brand-deep: #0d5c56;
+  --meridian-accent: #f59e0b;
+  --meridian-danger: #dc2626;
+  --meridian-success: #059669;
+  --meridian-card-shadow: 0 1px 0 rgba(15, 23, 42, 0.04), 0 12px 32px -16px rgba(15, 23, 42, 0.18);
+}
+
+.dark {
+  --meridian-ink: #e8eef6;
+  --meridian-ink-soft: #c5d0dc;
+  --meridian-mist: #0b1220;
+  --meridian-mist-2: #151d2e;
+  --meridian-line: #2a3548;
+  --meridian-muted: #94a3b8;
+  --meridian-surface: #121a2b;
+  --meridian-shell: #060a12;
+  --meridian-shell-muted: #94a3b8;
+  --meridian-shell-border: rgba(255, 255, 255, 0.08);
+  --meridian-brand: #14b8a6;
+  --meridian-brand-bright: #2dd4bf;
+  --meridian-brand-deep: #0f766e;
+  --meridian-accent: #fbbf24;
+  --meridian-danger: #f87171;
+  --meridian-success: #34d399;
+  --meridian-card-shadow: 0 1px 0 rgba(255, 255, 255, 0.03), 0 16px 40px -20px rgba(0, 0, 0, 0.55);
+}
+
 @theme {
   --font-display: 'Sora', 'Cairo', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Manrope', 'Cairo', ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #0b1220;
-  --color-ink-soft: #151d2e;
-  --color-mist: #f3f6f9;
-  --color-mist-2: #e8eef4;
-  --color-line: #d7e0ea;
-  --color-muted: #5b6b7c;
-  --color-brand: #0f766e;
-  --color-brand-bright: #14b8a6;
-  --color-brand-deep: #0d5c56;
-  --color-accent: #f59e0b;
-  --color-danger: #dc2626;
-  --color-success: #059669;
+  --color-ink: var(--meridian-ink);
+  --color-ink-soft: var(--meridian-ink-soft);
+  --color-mist: var(--meridian-mist);
+  --color-mist-2: var(--meridian-mist-2);
+  --color-line: var(--meridian-line);
+  --color-muted: var(--meridian-muted);
+  --color-surface: var(--meridian-surface);
+  --color-shell: var(--meridian-shell);
+  --color-shell-muted: var(--meridian-shell-muted);
+  --color-shell-border: var(--meridian-shell-border);
+  --color-brand: var(--meridian-brand);
+  --color-brand-bright: var(--meridian-brand-bright);
+  --color-brand-deep: var(--meridian-brand-deep);
+  --color-accent: var(--meridian-accent);
+  --color-danger: var(--meridian-danger);
+  --color-success: var(--meridian-success);
 }
 
 @layer base {
@@ -46,11 +93,12 @@
   }
 
   .surface-card {
-    @apply rounded-2xl border border-line bg-white shadow-[0_1px_0_rgba(15,23,42,0.04),0_12px_32px_-16px_rgba(15,23,42,0.18)];
+    @apply rounded-2xl border border-line bg-surface;
+    box-shadow: var(--meridian-card-shadow);
   }
 
   .surface-card-hover {
-    @apply transition duration-200 hover:-translate-y-0.5 hover:border-brand/25 hover:shadow-[0_18px_40px_-24px_rgba(15,118,110,0.45)];
+    @apply transition duration-200 hover:-translate-y-0.5 hover:border-brand/25;
   }
 
   .focus-ring {
@@ -58,7 +106,7 @@
   }
 
   .task-priority-bar-low {
-    @apply bg-slate-300;
+    @apply bg-slate-300 dark:bg-slate-600;
   }
 
   .task-priority-bar-medium {

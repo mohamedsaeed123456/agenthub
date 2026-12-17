@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from '@/i18n/useI18n';
 import BrandLogo from '@/shared/components/BrandLogo.vue';
 import LocaleSwitch from '@/shared/components/LocaleSwitch.vue';
+import ThemeSwitch from '@/shared/components/ThemeSwitch.vue';
 
 const { t } = useI18n();
 
@@ -21,14 +22,15 @@ const heroLines = computed(() => t('authHeroTitle').split('\n'));
       class="pointer-events-none absolute -end-16 bottom-10 h-80 w-80 rounded-full bg-accent/10 blur-3xl"
     />
 
-    <div class="absolute end-4 top-4 z-10 sm:end-6 sm:top-6">
+    <div class="absolute end-4 top-4 z-10 flex items-center gap-2 sm:end-6 sm:top-6">
+      <ThemeSwitch />
       <LocaleSwitch />
     </div>
 
     <div class="relative mx-auto grid min-h-screen max-w-6xl lg:grid-cols-2">
       <aside class="hidden flex-col justify-between p-8 text-white lg:flex lg:p-12">
         <div
-          class="flex h-full flex-col justify-between overflow-hidden rounded-[2rem] bg-ink p-8 shadow-2xl shadow-ink/30 lg:p-10"
+          class="flex h-full flex-col justify-between overflow-hidden rounded-[2rem] bg-shell p-8 shadow-2xl shadow-black/30 lg:p-10"
         >
           <BrandLogo inverted />
           <div>

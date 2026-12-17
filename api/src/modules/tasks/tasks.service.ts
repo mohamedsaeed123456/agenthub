@@ -1,20 +1,34 @@
 import type {
+  CreateCommentInput,
   CreateTaskInput,
+  CursorPage,
   DashboardStatsDto,
+  ListActivitiesQuery,
+  ListCommentsQuery,
   ListTasksQuery,
+  TaskActivityDto,
+  TaskCommentDto,
   TaskDto,
+  UpdateCommentInput,
   UpdateTaskInput,
 } from '../../contracts/index.js';
 import type { Db } from '../../db/client.js';
 import type { AuthContext } from '../../shared/auth-context.js';
+import { toCursorPage } from '../../shared/cursor.js';
 import { ForbiddenError, NotFoundError } from '../../shared/errors.js';
 import type { CompaniesRepository } from '../companies/companies.repository.js';
 import type { CompaniesService } from '../companies/companies.service.js';
 import type { UsersRepository } from '../users/users.repository.js';
+import { ActivitiesRepository } from './activities.repository.js';
+import { toActivityDto, toCommentDto } from './comments.mapper.js';
+import { CommentsRepository } from './comments.repository.js';
 import { toTaskDto } from './tasks.mapper.js';
 import type { TasksRepository } from './tasks.repository.js';
 
 export class TasksService {
+  private readonly commentsRepo = new CommentsRepository();
+  private readonly activitiesRepo = new ActivitiesRepository();
+
   constructor(
     private readonly db: Db,
     private readonly tasks: TasksRepository,
@@ -23,7 +37,7 @@ export class TasksService {
     private readonly users: UsersRepository,
   ) {}
 
-  async list(auth: AuthContext, query: ListTasksQuery): Promise<TaskDto[]> {
+  async list(auth: AuthContext, query: ListTasksQuery): Promise<CursorPage<TaskDto>> {
     if (query.companyId) {
       await this.companies.requireCompanyAccess(auth, query.companyId);
     }
@@ -35,15 +49,19 @@ export class TasksService {
             await this.companiesRepo.listForUser(this.db, auth.userId, false)
           ).map((c) => c.id);
 
-    if (companyIds && companyIds.length === 0) return [];
+    if (companyIds && companyIds.length === 0) {
+      return { items: [], nextCursor: null, hasMore: false };
+    }
 
     const rows = await this.tasks.list(this.db, {
       companyId: query.companyId,
       companyIds,
       status: query.status ?? 'open',
       assigneeId: query.assigneeId,
+      cursor: query.cursor,
+      limit: query.limit,
     });
-    return rows.map(toTaskDto);
+    return toCursorPage(rows, query.limit, toTaskDto);
   }
 
   async get(auth: AuthContext, id: string): Promise<TaskDto> {
@@ -92,7 +110,7 @@ export class TasksService {
       activities: {
         create: {
           actorId: auth.userId,
-          type: 'UPDATED',
+          type: input.assigneeId !== undefined ? 'ASSIGNED' : 'UPDATED',
           changes: input as object,
         },
       },
@@ -135,6 +153,75 @@ export class TasksService {
     await this.tasks.softDelete(this.db, id, auth.userId);
   }
 
+  async listComments(
+    auth: AuthContext,
+    taskId: string,
+    query: ListCommentsQuery,
+  ): Promise<CursorPage<TaskCommentDto>> {
+    await this.requireTaskAccess(auth, taskId);
+    const rows = await this.commentsRepo.list(this.db, taskId, {
+      cursor: query.cursor,
+      limit: query.limit,
+    });
+    return toCursorPage(rows, query.limit, toCommentDto);
+  }
+
+  async createComment(
+    auth: AuthContext,
+    taskId: string,
+    input: CreateCommentInput,
+  ): Promise<TaskCommentDto> {
+    await this.requireTaskAccess(auth, taskId);
+    const comment = await this.commentsRepo.create(this.db, {
+      taskId,
+      authorId: auth.userId,
+      body: input.body,
+    });
+    return toCommentDto(comment);
+  }
+
+  async updateComment(
+    auth: AuthContext,
+    taskId: string,
+    commentId: string,
+    input: UpdateCommentInput,
+  ): Promise<TaskCommentDto> {
+    const task = await this.requireTaskAccess(auth, taskId);
+    const existing = await this.commentsRepo.findById(this.db, commentId);
+    if (!existing || existing.taskId !== taskId) throw new NotFoundError('Comment');
+    await this.assertCommentWrite(auth, task.companyId, existing.authorId);
+
+    const comment = await this.commentsRepo.update(
+      this.db,
+      commentId,
+      input.body,
+      auth.userId,
+      taskId,
+    );
+    return toCommentDto(comment);
+  }
+
+  async removeComment(auth: AuthContext, taskId: string, commentId: string): Promise<void> {
+    const task = await this.requireTaskAccess(auth, taskId);
+    const existing = await this.commentsRepo.findById(this.db, commentId);
+    if (!existing || existing.taskId !== taskId) throw new NotFoundError('Comment');
+    await this.assertCommentWrite(auth, task.companyId, existing.authorId);
+    await this.commentsRepo.softDelete(this.db, commentId, auth.userId, taskId);
+  }
+
+  async listActivities(
+    auth: AuthContext,
+    taskId: string,
+    query: ListActivitiesQuery,
+  ): Promise<CursorPage<TaskActivityDto>> {
+    await this.requireTaskAccess(auth, taskId);
+    const rows = await this.activitiesRepo.list(this.db, taskId, {
+      cursor: query.cursor,
+      limit: query.limit,
+    });
+    return toCursorPage(rows, query.limit, toActivityDto);
+  }
+
   async stats(auth: AuthContext): Promise<DashboardStatsDto> {
     const isAdmin = auth.platformRole === 'SUPER_ADMIN';
     const companies = await this.companiesRepo.listForUser(this.db, auth.userId, isAdmin);
@@ -157,6 +244,18 @@ export class TasksService {
       doneTasks,
       users,
     };
+  }
+
+  private async requireTaskAccess(auth: AuthContext, taskId: string) {
+    const task = await this.tasks.findById(this.db, taskId);
+    if (!task) throw new NotFoundError('Task');
+    await this.companies.requireCompanyAccess(auth, task.companyId);
+    return task;
+  }
+
+  private async assertCommentWrite(auth: AuthContext, companyId: string, authorId: string) {
+    if (auth.userId === authorId || auth.platformRole === 'SUPER_ADMIN') return;
+    await this.companies.requireManageAccess(auth, companyId);
   }
 
   private async assertAssignee(companyId: string, userId: string) {

@@ -18,7 +18,7 @@ const id = useId();
       :id="id"
       v-model="model"
       :aria-invalid="!!error"
-      class="w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm transition focus-ring"
+      class="w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-ink shadow-sm transition focus-ring"
       :class="error ? 'border-red-400' : 'border-line hover:border-slate-300'"
     >
       <option v-for="opt in options" :key="opt.value" :value="opt.value">{{ opt.label }}</option>

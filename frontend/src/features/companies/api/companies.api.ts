@@ -3,13 +3,16 @@ import type {
   CompanyDto,
   CompanyMemberDto,
   CreateCompanyInput,
+  CursorPage,
   UpdateCompanyInput,
 } from '@/shared/contracts';
 import { http } from '@/shared/api/http';
 
 export const companiesApi = {
-  async list() {
-    const { data } = await http.get<ApiResponse<CompanyDto[]>>('/companies');
+  async list(params?: { cursor?: string; limit?: number }) {
+    const { data } = await http.get<ApiResponse<CursorPage<CompanyDto>>>('/companies', {
+      params,
+    });
     return data.data;
   },
   async get(id: string) {

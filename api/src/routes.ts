@@ -12,6 +12,7 @@ export interface ApiModules {
   authService: AuthService;
   tasksService: TasksService;
   companiesService: CompaniesService;
+  usersService: ReturnType<typeof createUsersModule>['service'];
   oauth: OAuthModule;
   oauthProvider: MeridianOAuthProvider;
 }
@@ -47,6 +48,7 @@ export function apiRouter(db: Db, env: Env): ApiModules {
     authService: auth.service,
     tasksService: tasks.service,
     companiesService: companies.service,
+    usersService: users.service,
     oauth,
     oauthProvider: oauth.provider,
   };

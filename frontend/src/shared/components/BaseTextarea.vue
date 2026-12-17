@@ -21,7 +21,7 @@ const id = useId();
       :rows="rows ?? 3"
       :placeholder="placeholder"
       :aria-invalid="!!error"
-      class="w-full resize-y rounded-xl border bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm transition placeholder:text-slate-400 focus-ring"
+      class="w-full resize-y rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-ink shadow-sm transition placeholder:text-muted focus-ring"
       :class="error ? 'border-red-400' : 'border-line hover:border-slate-300'"
     />
     <p v-if="error" class="mt-1.5 text-sm text-danger">{{ error }}</p>

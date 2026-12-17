@@ -29,7 +29,7 @@ async function copy() {
       <p class="text-xs font-bold uppercase tracking-wide text-muted">{{ label }}</p>
       <button
         type="button"
-        class="rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-semibold text-ink shadow-sm transition hover:bg-mist"
+        class="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-ink shadow-sm transition hover:bg-mist"
         @click="copy"
       >
         {{ copied ? '✓' : '⧉' }}
@@ -51,7 +51,7 @@ async function copy() {
       <button
         v-if="!label"
         type="button"
-        class="shrink-0 rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-ink shadow-sm transition hover:bg-mist"
+        class="shrink-0 rounded-lg border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink shadow-sm transition hover:bg-mist"
         @click="copy"
       >
         {{ copied ? '✓' : '⧉' }}

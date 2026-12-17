@@ -50,7 +50,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey));
         aria-label="Close"
         @click="emit('cancel')"
       />
-      <div class="relative w-full max-w-md rounded-2xl border border-line bg-white p-5 shadow-xl sm:p-6">
+      <div class="relative w-full max-w-md rounded-2xl border border-line bg-surface p-5 shadow-xl sm:p-6">
         <h2 class="font-display text-lg font-semibold text-ink">{{ title }}</h2>
         <p class="mt-2 text-sm leading-relaxed text-muted">{{ message }}</p>
         <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

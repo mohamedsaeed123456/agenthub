@@ -14,7 +14,7 @@ const { locale, setLocale, t } = useI18n();
 <template>
   <div
     class="inline-flex rounded-xl p-1 text-xs font-semibold"
-    :class="tone === 'dark' ? 'bg-white/10' : 'border border-line bg-white shadow-sm'"
+    :class="tone === 'dark' ? 'bg-white/10' : 'border border-line bg-surface shadow-sm'"
     role="group"
     :aria-label="t('language')"
   >

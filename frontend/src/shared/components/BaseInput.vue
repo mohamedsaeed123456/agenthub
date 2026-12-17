@@ -29,7 +29,7 @@ const inputType = () => (isPassword() && showPassword.value ? 'text' : (props.ty
         :placeholder="placeholder"
         :aria-invalid="!!error"
         :aria-describedby="error || hint ? `${id}-note` : undefined"
-        class="w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-ink shadow-sm transition placeholder:text-slate-400 focus-ring"
+        class="w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-ink shadow-sm transition placeholder:text-muted focus-ring"
         :class="[
           error ? 'border-red-400' : 'border-line hover:border-slate-300',
           isPassword() ? 'pe-12' : '',

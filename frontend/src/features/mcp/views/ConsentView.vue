@@ -20,8 +20,11 @@ const error = ref<string | null>(null);
 const scopeKeyMap: Record<McpScope, MessageKey> = {
   'stats:read': 'mcpScopeStatsRead',
   'companies:read': 'mcpScopeCompaniesRead',
+  'companies:write': 'mcpScopeCompaniesWrite',
   'tasks:read': 'mcpScopeTasksRead',
   'tasks:write': 'mcpScopeTasksWrite',
+  'users:read': 'mcpScopeUsersRead',
+  'users:write': 'mcpScopeUsersWrite',
 };
 
 const requestId = computed(() => {
@@ -81,7 +84,7 @@ onMounted(load);
     <p v-if="loading" class="mt-6 text-sm text-muted">{{ t('mcpLoading') }}</p>
 
     <div v-else-if="pending" class="mt-6 space-y-5">
-      <div class="rounded-2xl border border-line bg-white p-5 shadow-sm">
+      <div class="rounded-2xl border border-line bg-surface p-5 shadow-sm">
         <p class="text-xs font-bold uppercase tracking-wide text-muted">
           {{ t('mcpConsentApp') }}
         </p>

@@ -1,7 +1,12 @@
 import {
+  createCommentSchema,
   createTaskSchema,
   idParamsSchema,
+  listActivitiesQuerySchema,
+  listCommentsQuerySchema,
   listTasksQuerySchema,
+  taskCommentParamsSchema,
+  updateCommentSchema,
   updateTaskSchema,
 } from '../../contracts/index.js';
 import { Router, type RequestHandler } from 'express';
@@ -24,6 +29,33 @@ export function tasksRouter(controller: TasksController, protect: RequestHandler
   router.post('/:id/complete', validate({ params: idParamsSchema }), controller.complete);
   router.post('/:id/reopen', validate({ params: idParamsSchema }), controller.reopen);
   router.delete('/:id', validate({ params: idParamsSchema }), controller.remove);
+
+  router.get(
+    '/:id/comments',
+    validate({ params: idParamsSchema, query: listCommentsQuerySchema }),
+    controller.listComments,
+  );
+  router.post(
+    '/:id/comments',
+    validate({ params: idParamsSchema, body: createCommentSchema }),
+    controller.createComment,
+  );
+  router.patch(
+    '/:id/comments/:commentId',
+    validate({ params: taskCommentParamsSchema, body: updateCommentSchema }),
+    controller.updateComment,
+  );
+  router.delete(
+    '/:id/comments/:commentId',
+    validate({ params: taskCommentParamsSchema }),
+    controller.removeComment,
+  );
+
+  router.get(
+    '/:id/activities',
+    validate({ params: idParamsSchema, query: listActivitiesQuerySchema }),
+    controller.listActivities,
+  );
 
   return router;
 }

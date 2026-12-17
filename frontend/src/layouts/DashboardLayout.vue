@@ -7,6 +7,7 @@ import BaseButton from '@/shared/components/BaseButton.vue';
 import BrandLogo from '@/shared/components/BrandLogo.vue';
 import FormAlert from '@/shared/components/FormAlert.vue';
 import LocaleSwitch from '@/shared/components/LocaleSwitch.vue';
+import ThemeSwitch from '@/shared/components/ThemeSwitch.vue';
 import { toMessage } from '@/shared/utils/errors';
 
 const auth = useAuthStore();
@@ -69,7 +70,7 @@ async function logout() {
     />
 
     <aside
-      class="fixed inset-y-0 z-50 flex w-[min(18rem,88vw)] flex-col bg-ink text-white shadow-2xl transition duration-300 ease-out lg:static lg:w-72 lg:translate-x-0 lg:shadow-none"
+      class="fixed inset-y-0 z-50 flex w-[min(18rem,88vw)] flex-col border-e border-shell-border bg-shell text-white shadow-2xl transition duration-300 ease-out lg:static lg:w-72 lg:translate-x-0 lg:shadow-none"
       :class="[
         isRtl ? 'right-0 left-auto' : 'left-0 right-auto',
         open
@@ -79,12 +80,15 @@ async function logout() {
             : '-translate-x-full lg:translate-x-0',
       ]"
     >
-      <div class="border-b border-white/10 px-5 py-5">
+      <div class="border-b border-shell-border px-5 py-5">
         <div class="flex items-start justify-between gap-3">
           <BrandLogo inverted />
-          <LocaleSwitch tone="dark" />
+          <div class="flex items-center gap-2">
+            <ThemeSwitch tone="dark" />
+            <LocaleSwitch tone="dark" />
+          </div>
         </div>
-        <p class="mt-3 text-xs leading-relaxed text-slate-400">
+        <p class="mt-3 text-xs leading-relaxed text-shell-muted">
           {{ t('brandTagline') }}
         </p>
       </div>
@@ -98,7 +102,7 @@ async function logout() {
           :class="
             isActive(item.to, item.exact)
               ? 'bg-white/10 text-white shadow-inner'
-              : 'text-slate-300 hover:bg-white/5 hover:text-white'
+              : 'text-shell-muted hover:bg-white/5 hover:text-white'
           "
           @click="open = false"
         >
@@ -107,7 +111,7 @@ async function logout() {
             :class="
               isActive(item.to, item.exact)
                 ? 'bg-brand text-white'
-                : 'bg-white/5 text-slate-300 group-hover:bg-white/10'
+                : 'bg-white/5 text-shell-muted group-hover:bg-white/10 group-hover:text-white'
             "
           >
             {{ item.label[0] }}
@@ -116,27 +120,27 @@ async function logout() {
         </RouterLink>
       </nav>
 
-      <div class="border-t border-white/10 p-4">
+      <div class="border-t border-shell-border p-4">
         <RouterLink
           to="/profile"
-          class="mb-3 flex items-center gap-3 rounded-xl px-2 py-2 transition hover:bg-white/5"
+          class="mb-3 flex items-center gap-3 rounded-xl px-2 py-2 text-white transition hover:bg-white/5"
           @click="open = false"
         >
           <span
-            class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-bright to-brand-deep font-display text-sm font-bold"
+            class="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-bright to-brand-deep font-display text-sm font-bold text-white"
           >
             {{ initials }}
           </span>
           <span class="min-w-0 flex-1">
-            <span class="block truncate text-sm font-semibold">
+            <span class="block truncate text-sm font-semibold text-white">
               {{ auth.user?.firstName }} {{ auth.user?.lastName }}
             </span>
-            <span class="block truncate text-xs text-slate-400">{{ auth.user?.email }}</span>
+            <span class="block truncate text-xs text-shell-muted">{{ auth.user?.email }}</span>
           </span>
         </RouterLink>
         <BaseButton
           variant="secondary"
-          class="w-full !border-white/10 !bg-white/5 !text-white hover:!bg-white/10"
+          class="w-full !border-shell-border !bg-white/5 !text-white hover:!bg-white/10"
           :loading="leaving"
           @click="logout"
         >
@@ -151,7 +155,7 @@ async function logout() {
       >
         <button
           type="button"
-          class="rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-ink shadow-sm"
+          class="rounded-xl border border-line bg-surface px-3 py-2 text-sm font-semibold text-ink shadow-sm"
           @click="open = true"
         >
           {{ t('menu') }}
@@ -159,7 +163,10 @@ async function logout() {
         <div class="min-w-0 flex-1">
           <BrandLogo size="sm" />
         </div>
-        <LocaleSwitch />
+        <div class="flex items-center gap-2">
+          <ThemeSwitch />
+          <LocaleSwitch />
+        </div>
       </header>
 
       <main

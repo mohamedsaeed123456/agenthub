@@ -1,6 +1,14 @@
 import { z } from 'zod';
 
-export const MCP_SCOPES = ['stats:read', 'companies:read', 'tasks:read', 'tasks:write'] as const;
+export const MCP_SCOPES = [
+  'stats:read',
+  'companies:read',
+  'companies:write',
+  'tasks:read',
+  'tasks:write',
+  'users:read',
+  'users:write',
+] as const;
 export type McpScope = (typeof MCP_SCOPES)[number];
 
 export const MCP_TRANSPORTS = ['HTTP'] as const;
