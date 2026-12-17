@@ -19,6 +19,8 @@ export function createApp({ db, env, logger }: { db: Db; env: Env; logger: Logge
 
   // Order matters: see CONSTITUTION.md section 10.
   app.use(requestId);
+  // CORS first so preflight + error responses always carry Access-Control-* when Origin matches.
+  app.use(corsForApp(env.APP_ORIGIN));
   app.use(pinoHttp({ logger, genReqId: (_req, res) => String(res.getHeader('X-Request-Id')) }));
   app.use(
     helmet({
@@ -35,8 +37,8 @@ export function createApp({ db, env, logger }: { db: Db; env: Env; logger: Logge
   // OAuth AS + discovery must be at the app root (/.well-known, /authorize, /token, …).
   app.use(api.oauth.authRouter);
 
-  // Browser API: CORS (split deploy) + origin allow-list.
-  app.use('/api/v1', corsForApp(env.APP_ORIGIN), originCheck(env.APP_ORIGIN), api.router);
+  // Browser API: origin allow-list (CORS already applied above).
+  app.use('/api/v1', originCheck(env.APP_ORIGIN), api.router);
 
   const mcpAuditor = new McpAuditLogger(db, logger);
   app.use(

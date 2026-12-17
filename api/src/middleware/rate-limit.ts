@@ -10,6 +10,8 @@ export function createRateLimit(limit: number, options: { skipSuccessful?: boole
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     skipSuccessfulRequests: options.skipSuccessful ?? false,
+    // CORS preflight must never be rate-limited (no CORS headers on 429 → browser fails).
+    skip: (req) => req.method === 'OPTIONS',
     handler: (_req, _res, next) => {
       next(new AppError(429, 'RATE_LIMITED', 'Too many requests. Try again later.'));
     },

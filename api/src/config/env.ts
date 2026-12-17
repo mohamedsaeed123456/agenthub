@@ -1,10 +1,15 @@
 import { z } from 'zod';
 
+const originUrl = z
+  .url()
+  .transform((value) => new URL(value).origin);
+
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
-  APP_ORIGIN: z.url(),
+  /** Exact SPA origin (no path). Example: https://agenthub-69h.pages.dev */
+  APP_ORIGIN: originUrl,
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
   DATABASE_URL: z.url(),
   JWT_SECRET: z.string().min(32),

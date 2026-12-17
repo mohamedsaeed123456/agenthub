@@ -13,7 +13,15 @@ const server = app.listen(env.PORT, (error) => {
     logger.fatal({ err: error }, 'Could not start the server');
     process.exit(1);
   }
-  logger.info(`API listening on http://localhost:${env.PORT}`);
+  logger.info(
+    {
+      port: env.PORT,
+      appOrigin: env.APP_ORIGIN,
+      mcpIssuer: env.MCP_ISSUER_URL ?? null,
+      mcpResource: env.MCP_RESOURCE_URL ?? null,
+    },
+    `API listening on http://localhost:${env.PORT}`,
+  );
 });
 
 function shutdown(signal: string) {
